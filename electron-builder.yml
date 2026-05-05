@@ -1,0 +1,12 @@
+# Electron-updater configuration. Set the publish provider/owner/repo to your
+# fork's release host before shipping signed builds.
+
+# publish:
+#   - provider: github
+#     owner: your-github-user
+#     repo: your-repo
+
+autoUpdater:
+  autoDownload: false
+  autoInstallOnAppQuit: true
+  allowPrerelease: false

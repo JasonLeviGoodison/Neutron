@@ -1,0 +1,622 @@
+.message-list-container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  /* Hide scrollbars while keeping scroll functionality */
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
+  -webkit-app-region: no-drag;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.message-list-container::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Opera */
+}
+
+.messages {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  justify-content: flex-end;
+}
+
+.messages.messages-compact {
+  padding-top: 0.25rem;
+}
+
+.message {
+  /* padding: 0.5rem; */
+  border-radius: 6px;
+  margin-bottom: 0;
+}
+
+/* Role classes are present for DOM hooks; styling is inherited from .message */
+
+.error-message {
+  background-color: rgba(239, 68, 68, 0.1);
+  border-left: 4px solid #ef4444;
+  color: #fca5a5;
+}
+
+.message-content {
+  color: #e5e7eb;
+  line-height: 1.2;
+  font-size: 1rem;
+  position: relative;
+}
+
+.message-content.error {
+  color: #fca5a5;
+  font-weight: 500;
+}
+
+/* Code styling */
+.inline-code {
+  background-color: #1f2937;
+  color: #e5e7eb;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.875rem;
+  font-family: "Courier New", monospace;
+  border: 1px solid #4b5563;
+}
+
+.inline-code-block {
+  display: inline-block;
+  background-color: #1f2937;
+  color: #e5e7eb;
+  padding: 0.3rem 0.6rem;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    "Courier New", monospace;
+  border: 1px solid #4b5563;
+  margin: 0.25rem 0;
+  max-width: 100%;
+  word-wrap: break-word;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.code-block {
+  background: #0b0f14;
+  color: #eaf2ff;
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  overflow: auto;
+  margin: 0.5rem 0;
+  border: 1px solid rgba(99, 102, 241, 0.18);
+  max-height: 340px;
+  /* Wrap long lines while preserving indentation */
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.code-block code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    "Courier New", monospace;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  letter-spacing: 0.01em;
+}
+
+/* Code block wrapper and actions */
+.code-block-wrapper {
+  position: relative;
+}
+
+.toolbar-offset {
+  padding-top: 32px; /* space for top toolbar */
+}
+
+.code-block-toolbar {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  display: inline-flex;
+  gap: 6px;
+  z-index: 1;
+}
+
+.code-action-btn {
+  background: rgba(17, 24, 39, 0.9);
+  border: 1px solid #1f2937;
+  color: #e5e7eb;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+.code-block-actions .btn.btn-secondary {
+  background: rgba(17, 24, 39, 0.8);
+  border: 1px solid #1f2937;
+  color: #e5e7eb;
+  padding: 6px 12px;
+  border-radius: 8px;
+}
+
+.kbd-hint {
+  display: inline-block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    "Courier New", monospace;
+  font-size: 0.7em;
+  color: #9aa6b2;
+  background: rgba(2, 6, 23, 0.55);
+  border: 1px solid rgba(99, 102, 241, 0.25);
+  padding: 1px 6px;
+  border-radius: 6px;
+}
+
+/* Modal for expanded code */
+.code-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 70vh;
+}
+
+.code-modal-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.code-modal-pre {
+  max-height: 60vh;
+}
+
+/* Blockquotes */
+.blockquote {
+  border-left: 4px solid #6b7280;
+  padding-left: 1rem;
+  font-style: italic;
+  color: #d1d5db;
+  margin: 0.75rem 0;
+  background-color: rgba(31, 41, 55, 0.3);
+  padding: 0.5rem 1rem;
+  border-radius: 0 4px 4px 0;
+}
+
+/* Headings */
+.heading-1 {
+  font-size: 1.5rem;
+  font-weight: bold;
+  margin-top: 1.5rem;
+  margin-bottom: 0.75rem;
+  color: white;
+  border-bottom: 1px solid #4b5563;
+  padding-bottom: 0.5rem;
+}
+
+.heading-2 {
+  font-size: 1.25rem;
+  font-weight: bold;
+  margin-top: 1.25rem;
+  margin-bottom: 0.75rem;
+  color: white;
+}
+
+.heading-3 {
+  font-size: 1.125rem;
+  font-weight: bold;
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+  color: #e5e7eb;
+}
+
+.heading-4 {
+  font-size: 1rem;
+  font-weight: bold;
+  margin-top: 0.75rem;
+  margin-bottom: 0.5rem;
+  color: #e5e7eb;
+}
+
+.heading-5 {
+  font-size: 0.875rem;
+  font-weight: bold;
+  margin-top: 0.5rem;
+  margin-bottom: 0.25rem;
+  color: #d1d5db;
+}
+
+.heading-6 {
+  font-size: 0.75rem;
+  font-weight: bold;
+  margin-top: 0.5rem;
+  margin-bottom: 0.25rem;
+  color: #d1d5db;
+}
+
+/* Lists */
+.unordered-list {
+  list-style-type: disc;
+  list-style-position: outside;
+  margin: 0.75rem 0;
+  margin-left: 0;
+  padding-left: 1.25rem; /* ensure bullets and text align correctly */
+  color: #e5e7eb;
+  display: block;
+}
+
+.unordered-list li {
+  display: list-item; /* prevent inline rendering */
+  list-style-type: inherit;
+  margin-bottom: 0.25rem;
+  line-height: 1.5;
+}
+
+.ordered-list {
+  list-style-type: decimal;
+  list-style-position: outside;
+  margin: 0.75rem 0;
+  margin-left: 0;
+  padding-left: 1.25rem; /* ensure numbers and text align correctly */
+  color: #e5e7eb;
+  display: block;
+}
+
+.ordered-list li {
+  display: list-item; /* prevent inline rendering */
+  list-style-type: inherit;
+  margin-bottom: 0.25rem;
+  line-height: 1.5;
+}
+
+/* Nested lists spacing */
+.unordered-list .unordered-list,
+.unordered-list .ordered-list,
+.ordered-list .unordered-list,
+.ordered-list .ordered-list {
+  margin-top: 0.25rem;
+  margin-bottom: 0.25rem;
+}
+
+/* Links */
+.link {
+  color: #60a5fa;
+  text-decoration: underline;
+  transition: color 0.2s;
+}
+
+.link:hover {
+  color: #93c5fd;
+  text-decoration: none;
+}
+
+/* Paragraphs */
+.paragraph {
+  margin-bottom: 0.25rem;
+  line-height: 1.5;
+  color: #e5e7eb;
+}
+
+/* Tables */
+.table-container {
+  overflow-x: auto;
+  margin: 1rem 0;
+}
+
+.table {
+  min-width: 100%;
+  border: 1px solid #4b5563;
+  background-color: #1f2937;
+}
+
+.table-header {
+  background-color: #374151;
+}
+
+.table-header-cell {
+  border: 1px solid #4b5563;
+  padding: 0.5rem 1rem;
+  text-align: left;
+  font-weight: 600;
+  color: #e5e7eb;
+}
+
+.table-cell {
+  border: 1px solid #4b5563;
+  padding: 0.5rem 1rem;
+  color: #d1d5db;
+}
+
+/* Horizontal rule */
+.horizontal-rule {
+  margin: 1.5rem 0;
+  border: none;
+  border-top: 1px solid #4b5563;
+}
+
+/* Text formatting */
+.strong {
+  font-weight: bold;
+  color: white;
+}
+
+.emphasis {
+  font-style: italic;
+  color: #f3f4f6;
+}
+
+/* Typing indicator - professional 3 dots animation */
+.typing-indicator {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 2px;
+  vertical-align: baseline;
+}
+
+.typing-indicator span {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #6b7280;
+  margin: 0 2px;
+  animation: typing-dots 1.4s infinite ease-in-out both;
+}
+
+.typing-indicator span:nth-child(1) {
+  animation-delay: -0.32s;
+}
+
+.typing-indicator span:nth-child(2) {
+  animation-delay: -0.16s;
+}
+
+@keyframes typing-dots {
+  0%,
+  80%,
+  100% {
+    transform: scale(1);
+    opacity: 0.5;
+  }
+  40% {
+    transform: scale(1.2);
+    opacity: 1;
+  }
+}
+
+/* Streaming caret - subtle blinking cursor for live generation */
+.message-content.streaming {
+  /* slightly increase line-height for caret alignment */
+  line-height: 1.55;
+}
+
+.streaming-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 3px;
+  background: #9ca3af; /* zinc-400 */
+  border-radius: 1px;
+  animation: streaming-caret-blink 1s steps(2, start) infinite;
+  transform: translateY(2px);
+}
+
+@keyframes streaming-caret-blink {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.thinking-row {
+  display: inline-flex;
+  align-items: center;
+  background: transparent; /* avoid clashing white-on-white */
+  border: 1px solid rgba(228, 228, 231, 0.7); /* zinc-200 */
+  box-shadow: none;
+  backdrop-filter: saturate(120%) blur(6px);
+  padding: 4px 8px;
+  border-radius: 9999px;
+}
+
+@media (prefers-color-scheme: light) {
+  .thinking-row {
+    border-color: rgba(113, 113, 122, 0.45); /* zinc-500 @ 45% for contrast */
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .thinking-row {
+    border-color: rgba(228, 228, 231, 0.4); /* zinc-200 @ 40% to soften */
+  }
+}
+
+/* Blue/cyan gradient that matches existing palette (e.g., buttons in EmptyStateContent) */
+.thinking-dot {
+  width: 6px;
+  height: 6px;
+  margin-right: 6px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 30% 30%, #a1a1aa, #71717a); /* zinc-400 -> zinc-500 */
+  box-shadow: 0 0 6px rgba(113, 113, 122, 0.35);
+  animation: thinking-bounce 1.2s infinite ease-in-out, thinking-wave 2.4s infinite linear;
+}
+
+.thinking-dot:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.thinking-dot:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes thinking-bounce {
+  0%,
+  80%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.7;
+  }
+  40% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+
+/* subtle wave-like brightness shift */
+@keyframes thinking-wave {
+  0% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.25);
+  }
+  100% {
+    filter: brightness(1);
+  }
+}
+
+.thinking-label {
+  font-size: 0.85rem;
+  color: #18181b; /* zinc-900 for higher contrast on light backgrounds */
+  letter-spacing: 0.01em;
+}
+
+/* Flip animation container */
+.thinking-flip {
+  position: relative;
+  display: inline-block;
+  height: 1.2em;
+  line-height: 1.2em;
+  overflow: hidden;
+  white-space: nowrap; /* prevent wrapping between flips */
+}
+
+.thinking-flip .phrase {
+  display: block;
+  will-change: transform, opacity;
+  white-space: nowrap;
+}
+
+.thinking-flip .phrase-current {
+  transform: translateY(0%);
+}
+
+.thinking-flip .phrase-next {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+}
+
+.thinking-flip.is-animating .phrase-current {
+  animation: phrase-up 0.52s ease forwards;
+}
+
+.thinking-flip.is-animating .phrase-next {
+  animation: phrase-in 0.52s ease forwards;
+}
+
+@keyframes phrase-up {
+  0% {
+    transform: translateY(0%);
+    opacity: 1;
+    filter: blur(0px);
+  }
+  100% {
+    transform: translateY(-100%);
+    opacity: 0;
+    filter: blur(1px);
+  }
+}
+
+@keyframes phrase-in {
+  0% {
+    transform: translateY(0%);
+    opacity: 0;
+    filter: blur(1px);
+  }
+  100% {
+    transform: translateY(-100%);
+    opacity: 1;
+    filter: blur(0px);
+  }
+}
+
+/* Empty state and create agent section (moved from inline styles) */
+.empty-state-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.create-agent-section {
+  padding: 0.25rem 0.75rem 0.75rem 0.75rem;
+  display: flex;
+  gap: 0.75rem;
+  justify-content: center;
+  border-top: 1px solid rgba(39, 39, 42, 0.3);
+  margin-top: 0.5rem;
+  flex-wrap: wrap;
+}
+
+/* Function call/output now styled with Tailwind in components
+   Keeping only terminal content styles below */
+
+.output-content {
+  font-family: "Courier New", monospace;
+  font-size: 0.875rem;
+  color: #dcfce7;
+  background-color: rgba(34, 197, 94, 0.05);
+  padding: 0.5rem;
+  border-radius: 4px;
+  white-space: pre; /* keep single lines; allow horizontal scroll */
+  overflow-x: auto; /* horizontal scrolling */
+  overflow-y: auto; /* vertical if long */
+  max-width: 100%;
+}
+
+/* Terminal-like long output adjustments */
+.output-terminal {
+  white-space: pre; /* keep lines intact; no soft wraps */
+  overflow-x: scroll;
+  overflow-y: auto;
+  max-height: 280px;
+  background: #0b0f14;
+  color: #e2e8f0;
+  border: 1px solid #1f2937;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.02);
+}
+
+/* Computer actions */
+.computer-action {
+  color: #60a5fa;
+  font-weight: 500;
+}
+
+.computer-output {
+  color: #22c55e;
+  font-weight: 500;
+}
+
+.screenshot {
+  max-width: 100%;
+  margin-top: 0.75rem;
+  border-radius: 4px;
+  border: 1px solid #4b5563;
+}
+
+.image-message {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.image-caption {
+  font-size: 0.875rem;
+  color: #9ca3af;
+  font-style: italic;
+}

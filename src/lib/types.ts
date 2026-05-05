@@ -1,0 +1,14 @@
+export interface UserConfig {
+  analyzeScreenshots: boolean;
+  indexFileSystem: boolean;
+}
+
+export enum PreemptiveHelpCategory {
+  REPLYING_TO_EMAIL = "REPLYING_TO_EMAIL",
+  BOOKING_A_FLIGHT = "BOOKING_A_FLIGHT",
+  WRITING_SOCIAL_MEDIA_POST = "WRITING_SOCIAL_MEDIA_POST",
+  LOOKING_FOR_FILES = "LOOKING_FOR_FILES",
+  READING_PDF_OR_IMAGE = "READING_PDF_OR_IMAGE",
+  DOCUMENT_WRITING = "DOCUMENT_WRITING",
+  OTHER = "OTHER",
+}

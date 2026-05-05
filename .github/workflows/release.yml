@@ -1,0 +1,142 @@
+name: Build and Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - os: macos-latest
+            platform: darwin
+          - os: windows-latest
+            platform: win32
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build Swift subprocess (macOS only)
+        if: matrix.platform == 'darwin'
+        run: npm run build-swift
+
+      - name: Import Apple Certificate (macOS only)
+        if: matrix.platform == 'darwin'
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+        run: |
+          echo $APPLE_CERTIFICATE | base64 --decode > certificate.p12
+          security create-keychain -p actions temp.keychain
+          security default-keychain -s temp.keychain
+          security unlock-keychain -p actions temp.keychain
+          security import certificate.p12 -k temp.keychain -P $APPLE_CERTIFICATE_PASSWORD -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k actions temp.keychain
+
+      - name: Setup DigiCert KSS for Windows Signing
+        if: matrix.platform == 'win32'
+        run: |
+          # Download DigiCert Signing Manager
+          curl -o SM-Setup.exe https://one.digicert.com/signingmanager/api-ui/v1/releases/download
+          # Install silently
+          ./SM-Setup.exe /S
+          # Configure credentials
+          echo "${{ secrets.DIGICERT_PFX }}" | base64 -d > client-cert.pfx
+          & "C:\Program Files\DigiCert\DigiCert Signing Manager\smctl.exe" account login --api-key ${{ secrets.DIGICERT_API_KEY }}
+          & "C:\Program Files\DigiCert\DigiCert Signing Manager\smctl.exe" cert import --file client-cert.pfx --password "${{ secrets.DIGICERT_PFX_PASS }}"
+        shell: powershell
+        env:
+          SM_API_KEY: ${{ secrets.DIGICERT_API_KEY }}
+          SM_CLIENT_CERT_FILE: client-cert.pfx
+          SM_CLIENT_CERT_PASSWORD: ${{ secrets.DIGICERT_PFX_PASS }}
+          SM_HOST: https://clientauth.one.digicert.com
+
+      - name: Build Electron app
+        env:
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_ID_PASSWORD: ${{ secrets.APPLE_ID_PASSWORD }}
+          TEAM_ID: ${{ secrets.TEAM_ID }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npm run make
+
+      - name: Sign Windows installer with DigiCert KSS
+        if: matrix.platform == 'win32'
+        run: |
+          # Find the built installer
+          $installer = Get-ChildItem -Path "out\make\squirrel.windows\x64\" -Filter "*.exe" | Select-Object -First 1
+
+          # Sign with DigiCert KSS using signtool
+          & "C:\Program Files (x86)\Windows Kits\10\bin\10.0.22621.0\x64\signtool.exe" sign `
+            /fd SHA256 `
+            /tr http://timestamp.digicert.com `
+            /td SHA256 `
+            /sha1 ${{ secrets.DIGICERT_CERT_THUMBPRINT }} `
+            /csp "DigiCert Signing Manager KSP" `
+            /kc ${{ secrets.DIGICERT_CRED_ID }} `
+            $installer.FullName
+
+          Write-Host "Signed: $($installer.Name)"
+        shell: powershell
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.platform }}-distributables
+          path: |
+            out/make/**/*.exe
+            out/make/**/*.zip
+            out/make/**/*.dmg
+            out/make/**/*.deb
+            out/make/**/*.rpm
+            out/make/**/*.AppImage
+            out/make/**/*.yml
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Create Release
+        id: create_release
+        uses: softprops/action-gh-release@v2
+        with:
+          draft: true
+          prerelease: false
+          generate_release_notes: true
+          files: |
+            artifacts/**/*.exe
+            artifacts/**/*.zip
+            artifacts/**/*.dmg
+            artifacts/**/*.deb
+            artifacts/**/*.rpm
+            artifacts/**/*.AppImage
+            artifacts/**/*.yml
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Output release URL
+        run: echo "Release created at ${{ steps.create_release.outputs.url }}"
