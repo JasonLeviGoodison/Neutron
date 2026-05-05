@@ -5,7 +5,7 @@ screenshots, mouse, keyboard, text — to complete tasks you describe in plain
 language. Built on Anthropic and OpenAI models, with a local SQLite store and
 optional vector search.
 
-![screenshot placeholder](https://github.com/user-attachments/assets/0f49e9c5-5778-4b5d-be43-1a28aa3328e1)
+<img width="1511" height="943" alt="Screenshot 2026-05-05 at 3 23 00 PM" src="https://github.com/user-attachments/assets/bef07d23-075d-486a-86cc-eae2fcd79b75" />
 
 ---
 
